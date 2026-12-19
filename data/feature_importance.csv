@@ -1,47 +1,50 @@
 Feature,Importance
-cat__Contract_Month-to-month,0.29712683
-num__ContractRiskScore,0.13578153
-cat__TenureSegment_New Customer,0.10436919
-cat__InternetService_Fiber optic,0.036991972
-cat__OnlineSecurity_No,0.0365664
-cat__TechSupport_No,0.023965178
-cat__Contract_Two year,0.021416957
-cat__TenureSegment_Loyal Customer,0.019545108
-num__tenure,0.015773322
-cat__InternetService_DSL,0.015644286
-cat__StreamingMovies_Yes,0.015221685
-cat__PaperlessBilling_Yes,0.015193772
-cat__InternetService_No,0.014823762
-cat__Contract_One year,0.014069475
-cat__OnlineBackup_No,0.013698408
-cat__PaymentMethod_Electronic check,0.013646864
-cat__OnlineSecurity_Yes,0.013465224
-cat__StreamingMovies_No,0.012971665
-num__MonthlyCharges,0.01079725
-cat__DeviceProtection_Yes,0.01078678
-num__TotalRevenue,0.010352385
-cat__TechSupport_Yes,0.00997279
-num__TotalCharges,0.009503495
-cat__OnlineBackup_Yes,0.008994198
-num__ServiceCount,0.00897984
-cat__PaymentMethod_Credit card (automatic),0.008783954
-cat__MultipleLines_No,0.008698701
-cat__MultipleLines_Yes,0.0086665
-cat__StreamingTV_Yes,0.008273268
-num__SeniorCitizen,0.0082658315
-cat__StreamingTV_No,0.008019786
-cat__gender_Male,0.00795046
-cat__Partner_Yes,0.007388842
-cat__DeviceProtection_No,0.0071691396
-cat__PhoneService_Yes,0.0070813266
-cat__Dependents_Yes,0.0067181108
-cat__PaymentMethod_Bank transfer (automatic),0.0064254897
-cat__TenureSegment_Regular Customer,0.006002255
-cat__PaymentMethod_Mailed check,0.005556707
-cat__MultipleLines_No phone service,0.0053414176
+cat__Contract_Month-to-month,0.3609280792964959
+num__MonthlyCharges,0.12022156857720828
+num__tenure,0.11870791091300692
+cat__OnlineSecurity_No,0.10896737378877196
+num__TotalCharges,0.05874182184031727
+num__TotalRevenue,0.051106957769267033
+cat__PaperlessBilling_Yes,0.03112366397477092
+num__ServiceCount,0.022562207100636795
+cat__gender_Male,0.01613471353158171
+cat__PaymentMethod_Electronic check,0.01406068577762824
+cat__TechSupport_Yes,0.008560042124029242
+cat__MultipleLines_Yes,0.008187430750705597
+cat__DeviceProtection_Yes,0.007968962121973684
+cat__StreamingMovies_No,0.007670929042711148
+cat__MonthlyChargesCategory_Medium Spend,0.007561281432356285
+cat__OnlineBackup_Yes,0.0071939011614048625
+cat__OnlineBackup_No,0.007023055019128767
+cat__TechSupport_No,0.006979287289029015
+num__ContractRiskScore,0.006893990186756765
+cat__DeviceProtection_No,0.006054341352408581
+cat__PaymentMethod_Credit card (automatic),0.0057858682969624195
+num__SeniorCitizen,0.003919489049168706
+cat__MultipleLines_No,0.003171321660785449
+cat__Dependents_Yes,0.002837607420663582
+cat__Contract_Two year,0.002498296193857583
+cat__Partner_Yes,0.002038366482271894
+cat__StreamingMovies_Yes,0.0016913715524189059
+cat__InternetService_No,0.0009866334055776932
+cat__TenureSegment_Loyal Customer,0.00042284288810472674
+cat__InternetService_Fiber optic,0.0
+cat__InternetService_DSL,0.0
+cat__PhoneService_Yes,0.0
+cat__MultipleLines_No phone service,0.0
+cat__StreamingTV_Yes,0.0
+cat__StreamingTV_No internet service,0.0
+cat__StreamingTV_No,0.0
+cat__TechSupport_No internet service,0.0
+cat__OnlineSecurity_Yes,0.0
 cat__OnlineSecurity_No internet service,0.0
 cat__OnlineBackup_No internet service,0.0
-cat__TechSupport_No internet service,0.0
 cat__DeviceProtection_No internet service,0.0
-cat__StreamingTV_No internet service,0.0
+cat__PaymentMethod_Bank transfer (automatic),0.0
+cat__Contract_One year,0.0
 cat__StreamingMovies_No internet service,0.0
+cat__PaymentMethod_Mailed check,0.0
+cat__TenureSegment_New Customer,0.0
+cat__TenureSegment_Regular Customer,0.0
+cat__MonthlyChargesCategory_High Spend,0.0
+cat__MonthlyChargesCategory_Low Spend,0.0
