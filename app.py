@@ -1,3 +1,4 @@
+import html
 from pathlib import Path
 
 import joblib
@@ -32,329 +33,221 @@ ORANGE = "#2DD4BF"     # primary accent (teal)
 GOLD = "#7DD3FC"       # secondary accent (sky blue)
 RED = "#F0647A"
 GREEN = "#5FD3A0"
+AMBER = "#F5C06B"
 GRID = "#2C3E5C"
 
 # ------------------------------------------------------------
-# Global styling and lightweight CSS animations
+# Global styling
+# Design rule: the page is dark, but form inputs are LIGHT with DARK text,
+# so what the user types / selects is always clearly readable.
 # ------------------------------------------------------------
-st.markdown(
-    f"""
-    <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+CSS = """
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
 
-    :root {{
-        color-scheme: dark;
-        --bg: {BG};
-        --panel: {PANEL};
-        --panel-alt: {PANEL_ALT};
-        --cream: {CREAM};
-        --muted: {MUTED};
-        --orange: {ORANGE};
-        --gold: {GOLD};
-    }}
+:root {
+    --bg: #0B1220; --panel: #121C2F; --panel-alt: #1A2740;
+    --cream: #E8F1F8; --muted: #93A8BC; --teal: #2DD4BF; --sky: #7DD3FC;
+}
 
-    .stApp {{
-        background:
-            radial-gradient(circle at 88% 5%, rgba(45,212,191,.13), transparent 27%),
-            radial-gradient(circle at 8% 35%, rgba(56,100,180,.12), transparent 30%),
-            var(--bg);
-        color: var(--cream);
-        font-family: 'DM Sans', sans-serif;
-    }}
+.stApp {
+    background:
+        radial-gradient(circle at 88% 5%, rgba(45,212,191,.13), transparent 27%),
+        radial-gradient(circle at 8% 35%, rgba(56,100,180,.12), transparent 30%),
+        var(--bg);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+}
+[data-testid="stHeader"] { background: transparent; }
 
-    [data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #101A2C 0%, #0A101C 100%);
-        border-right: 1px solid rgba(125,211,252,.16);
-    }}
-    [data-testid="stSidebar"] * {{ color: var(--cream); }}
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #101A2C 0%, #0A101C 100%);
+    border-right: 1px solid rgba(125,211,252,.16);
+}
+[data-testid="stSidebar"] * { color: var(--cream); }
 
-    .block-container {{
-        padding-top: 2.0rem;
-        padding-bottom: 3rem;
-        max-width: 1500px;
-    }}
+.block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1500px; }
 
-    h1, h2, h3 {{
-        color: var(--cream) !important;
-        font-family: 'Playfair Display', Georgia, serif !important;
-        letter-spacing: -.3px;
-    }}
-    p, label, span, div {{ }}
-    [data-testid="stMetric"] {{
-        background: linear-gradient(145deg, #1A2740, #121C2F);
-        border: 1px solid rgba(125,211,252,.18);
-        border-radius: 16px;
-        padding: 17px 18px;
-        box-shadow: 0 8px 24px rgba(0,0,0,.22);
-        transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
-        animation: riseIn .65s ease both;
-    }}
-    [data-testid="stMetric"]:hover {{
-        transform: translateY(-4px);
-        border-color: rgba(45,212,191,.65);
-        box-shadow: 0 12px 28px rgba(0,0,0,.32);
-    }}
-    [data-testid="stMetricLabel"] {{ color: #A9BDD0 !important; }}
-    [data-testid="stMetricValue"] {{ color: #F4FAFF !important; }}
+h1, h2, h3, h4, h5, h6 {
+    color: var(--cream) !important;
+    font-family: 'Playfair Display', Georgia, serif !important;
+    letter-spacing: -.3px;
+}
 
-    .hero {{
-        position: relative;
-        overflow: hidden;
-        padding: 34px 36px;
-        border: 1px solid rgba(125,211,252,.23);
-        border-radius: 23px;
-        background:
-            radial-gradient(circle at 86% 25%, rgba(45,212,191,.28), transparent 25%),
-            linear-gradient(115deg, #12304A 0%, #0F1D33 55%, #14405A 100%);
-        box-shadow: 0 18px 48px rgba(0,0,0,.30);
-        margin-bottom: 26px;
-        animation: riseIn .7s ease both;
-    }}
-    .hero:after {{
-        content: "";
-        position: absolute;
-        width: 230px; height: 230px;
-        right: 5%; top: -115px;
-        border: 1px solid rgba(232,241,248,.18);
-        border-radius: 50%;
-        box-shadow: 0 0 0 22px rgba(232,241,248,.025),
-                    0 0 0 48px rgba(232,241,248,.02);
-        animation: orbit 18s linear infinite;
-    }}
-    .eyebrow {{
-        color: #7DD3FC; text-transform: uppercase;
-        letter-spacing: 2.6px; font-size: 11px; font-weight: 700;
-    }}
-    .hero-title {{
-        color: #F4FAFF; font-family: 'Playfair Display', Georgia, serif;
-        font-size: clamp(32px, 4vw, 48px); line-height: 1.12;
-        font-weight: 800; margin: 10px 0 12px;
-    }}
-    .hero-copy {{ color: #B8CCDD; font-size: 15px; max-width: 650px; }}
-    .section-kicker {{
-        color: #7DD3FC; text-transform: uppercase;
-        letter-spacing: 2px; font-size: 10px; font-weight: 700;
-        margin-bottom: 5px;
-    }}
-    .section-title {{
-        font-family: 'Playfair Display', Georgia, serif;
-        font-size: 25px; color: #F4FAFF; margin: 0 0 14px;
-    }}
-    .info-card {{
-        background: linear-gradient(145deg, #1A2740, #121C2F);
-        border: 1px solid rgba(125,211,252,.17);
-        border-radius: 16px; padding: 18px 20px;
-        min-height: 112px; transition: all .25s ease;
-        animation: riseIn .7s ease both;
-    }}
-    .info-card:hover {{
-        transform: translateY(-3px);
-        border-color: rgba(45,212,191,.6);
-    }}
-    .info-label {{ color: #A9BDD0; font-size: 12px; }}
-    .info-value {{ color: #F4FAFF; font-size: 25px; font-weight: 700; margin-top: 8px; }}
-    .info-note {{ color: #2DD4BF; font-size: 11px; margin-top: 4px; }}
-    .pill {{
-        display: inline-block; padding: 6px 11px; border-radius: 30px;
-        background: rgba(45,212,191,.14); color: #8FF0E0;
-        border: 1px solid rgba(45,212,191,.3); font-size: 11px;
-        letter-spacing: .5px; font-weight: 700;
-    }}
-    div.stButton > button {{
-        background: linear-gradient(110deg, #14B8A6, #38BDF8);
-        color: #04121A; border: 0; border-radius: 11px;
-        padding: .65rem 1.2rem; font-weight: 700;
-        transition: all .2s ease;
-    }}
-    div.stButton > button:hover {{
-        background: linear-gradient(110deg, #38BDF8, #7DD3FC);
-        color: #04121A; transform: translateY(-2px);
-        box-shadow: 0 8px 22px rgba(45,212,191,.25);
-    }}
-    .field-label {{
-        color: #C9D9E8; font-size: 14px; font-weight: 500;
-        margin: 8px 0 4px; letter-spacing: .2px;
-    }}
-    [data-testid="stForm"] p, [data-testid="stForm"] label,
-    [data-testid="stForm"] label p, [data-testid="stForm"] label span {{
-        color: #C9D9E8 !important;
-        -webkit-text-fill-color: #C9D9E8 !important;
-        opacity: 1 !important;
-    }}
-    /* ---- Widget labels (Gender, Tenure, etc.) ---- */
-    [data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] *,
-    [data-testid="stForm"] label, [data-testid="stForm"] label *,
-    .stSelectbox label, .stSelectbox label *, .stNumberInput label, .stNumberInput label *,
-    .stRadio label, .stSlider label, .stTextInput label {{
-        color: #C9D9E8 !important;
-        opacity: 1 !important;
-        font-weight: 500;
-    }}
+/* ---------- Normal text everywhere (captions, paragraphs, lists) ---------- */
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] li,
+[data-testid="stMarkdownContainer"] strong,
+[data-testid="stMarkdownContainer"] em,
+[data-testid="stCaptionContainer"],
+[data-testid="stCaptionContainer"] * {
+    color: #D5E3EF !important;
+}
 
-    /* ---- Select boxes and inputs: dark background, light text ---- */
-    div[data-baseweb="select"],
-    div[data-baseweb="select"] > div,
-    div[data-baseweb="select"] > div > div,
-    div[data-baseweb="input"],
-    div[data-baseweb="input"] > div,
-    div[data-baseweb="base-input"],
-    [data-testid="stNumberInput"] input,
-    [data-testid="stNumberInputContainer"] {{
-        background-color: #16233A !important;
-        border-color: rgba(125,211,252,.28) !important;
-        border-radius: 10px !important;
-    }}
-    div[data-baseweb="select"] *,
-    div[data-baseweb="input"] input,
-    div[data-baseweb="base-input"] input {{
-        color: #F4FAFF !important;
-        -webkit-text-fill-color: #F4FAFF !important;
-    }}
-    div[data-baseweb="select"] svg {{ fill: #7DD3FC !important; }}
-    div[data-baseweb="select"] > div:hover,
-    div[data-baseweb="input"]:focus-within {{
-        border-color: rgba(45,212,191,.7) !important;
-    }}
+/* ---------- Form box ---------- */
+[data-testid="stForm"] {
+    background: rgba(18,28,47,.55);
+    border: 1px solid rgba(125,211,252,.18);
+    border-radius: 18px;
+    padding: 22px;
+}
+.field-label {
+    color: #C9D9E8; font-size: 14px; font-weight: 500;
+    margin: 8px 0 4px; letter-spacing: .2px;
+}
 
-    /* ---- Radio buttons: teal accent ---- */
-    [data-testid="stRadio"] [role="radiogroup"] label > div:first-child {{
-        background-color: #16233A !important;
-        border-color: #2DD4BF !important;
-    }}
-    [data-testid="stRadio"] [role="radiogroup"] label[data-checked="true"] > div:first-child,
-    [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) > div:first-child {{
-        background-color: #2DD4BF !important;
-    }}
-    [data-testid="stRadio"] [role="radiogroup"] label > div:first-child > div {{
-        background-color: #04121A !important;
-    }}
+/* ---------- Inputs: light box + dark text (always readable) ---------- */
+div[data-baseweb="select"] > div,
+div[data-baseweb="input"],
+div[data-baseweb="base-input"] {
+    background-color: #EEF5FA !important;
+    border: 1px solid rgba(125,211,252,.55) !important;
+    border-radius: 10px !important;
+}
+div[data-baseweb="select"] *,
+div[data-baseweb="input"] input,
+div[data-baseweb="base-input"] input,
+[data-testid="stNumberInput"] input {
+    color: #0B1220 !important;
+    -webkit-text-fill-color: #0B1220 !important;
+    opacity: 1 !important;
+    font-weight: 500;
+}
+[data-testid="stNumberInput"] input { background-color: #EEF5FA !important; }
+div[data-baseweb="select"] svg { fill: #0B1220 !important; }
+[data-testid="stNumberInput"] button {
+    background-color: #D6E6F2 !important;
+    color: #0B1220 !important;
+    border: 0 !important;
+}
+[data-testid="stNumberInput"] button:hover { background-color: #2DD4BF !important; }
+[data-testid="stNumberInput"] button svg { fill: #0B1220 !important; }
 
-    /* ---- Selectbox (closed state): cover every Streamlit/BaseWeb version ---- */
-    [data-testid="stSelectbox"] [data-baseweb="select"],
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div,
-    [data-testid="stSelectbox"] div,
-    [data-testid="stSelectbox"] [role="combobox"],
-    [data-testid="stSelectbox"] input {{
-        background-color: #16233A !important;
-    }}
-    [data-testid="stSelectbox"] *,
-    [data-testid="stSelectbox"] [role="combobox"],
-    [data-testid="stSelectbox"] [role="combobox"] *,
-    [data-testid="stSelectbox"] [value],
-    [data-testid="stSelectbox"] span, [data-testid="stSelectbox"] p {{
-        color: #F4FAFF !important;
-        -webkit-text-fill-color: #F4FAFF !important;
-        opacity: 1 !important;
-        visibility: visible !important;
-    }}
-    [data-testid="stSelectbox"] svg, [data-testid="stSelectbox"] svg * {{
-        fill: #7DD3FC !important; color: #7DD3FC !important;
-    }}
-    [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
-        min-height: 44px;
-        border: 1px solid rgba(125,211,252,.35) !important;
-    }}
+/* ---------- Dropdown option list ---------- */
+div[data-baseweb="popover"] > div,
+div[data-baseweb="popover"] ul,
+div[data-baseweb="menu"],
+[role="listbox"] {
+    background-color: #FFFFFF !important;
+    border-radius: 10px;
+}
+div[data-baseweb="popover"] li,
+div[data-baseweb="popover"] li *,
+[role="option"], [role="option"] * {
+    background-color: #FFFFFF !important;
+    color: #0B1220 !important;
+    -webkit-text-fill-color: #0B1220 !important;
+    opacity: 1 !important;
+}
+div[data-baseweb="popover"] li:hover, div[data-baseweb="popover"] li:hover *,
+[role="option"]:hover, [role="option"]:hover *,
+[role="option"][aria-selected="true"], [role="option"][aria-selected="true"] * {
+    background-color: #CFF5EF !important;
+}
 
-    /* ---- Dropdown list (opened): works in popover or portal ---- */
-    [role="listbox"], [role="listbox"] ul, ul[role="listbox"] {{
-        background-color: #16233A !important;
-    }}
-    [role="option"], [role="option"] *, [data-testid="stSelectboxVirtualDropdown"] * {{
-        background-color: #16233A !important;
-        color: #E8F1F8 !important;
-        -webkit-text-fill-color: #E8F1F8 !important;
-        opacity: 1 !important;
-    }}
-    [role="option"]:hover, [role="option"]:hover *,
-    [role="option"][aria-selected="true"], [role="option"][aria-selected="true"] * {{
-        background-color: #1F3A56 !important;
-        color: #7DD3FC !important;
-        -webkit-text-fill-color: #7DD3FC !important;
-    }}
+/* ---------- Buttons ---------- */
+div.stButton > button,
+button[data-testid^="stBaseButton"],
+[data-testid="stFormSubmitButton"] > button,
+[data-testid="stDownloadButton"] > button {
+    background: linear-gradient(110deg, #14B8A6, #38BDF8) !important;
+    color: #04121A !important; border: 0 !important; border-radius: 11px !important;
+    padding: .65rem 1.2rem; font-weight: 700; transition: all .2s ease;
+}
+div.stButton > button *, button[data-testid^="stBaseButton"] *,
+[data-testid="stFormSubmitButton"] button *, [data-testid="stDownloadButton"] button * {
+    color: #04121A !important;
+}
+div.stButton > button:hover, button[data-testid^="stBaseButton"]:hover,
+[data-testid="stFormSubmitButton"] > button:hover, [data-testid="stDownloadButton"] > button:hover {
+    background: linear-gradient(110deg, #38BDF8, #7DD3FC) !important;
+    transform: translateY(-2px); box-shadow: 0 8px 22px rgba(45,212,191,.25);
+}
 
-    /* ---- Number input: every inner layer dark, value text light ---- */
-    [data-testid="stNumberInput"],
-    [data-testid="stNumberInput"] > div,
-    [data-testid="stNumberInput"] div,
-    [data-testid="stNumberInput"] input,
-    div[data-baseweb="input"] *,
-    div[data-baseweb="base-input"] * {{
-        background-color: #16233A !important;
-    }}
-    [data-testid="stNumberInput"] input,
-    input[type="number"], input[type="text"] {{
-        color: #F4FAFF !important;
-        -webkit-text-fill-color: #F4FAFF !important;
-        caret-color: #2DD4BF !important;
-        opacity: 1 !important;
-        font-weight: 500;
-    }}
-    input:disabled {{
-        color: #F4FAFF !important;
-        -webkit-text-fill-color: #F4FAFF !important;
-    }}
-    /* ---- Select: inner layers dark, selected value light ---- */
-    div[data-baseweb="select"] div,
-    div[data-baseweb="select"] input {{
-        background-color: #16233A !important;
-        color: #F4FAFF !important;
-        -webkit-text-fill-color: #F4FAFF !important;
-        opacity: 1 !important;
-    }}
+/* ---------- Metric cards ---------- */
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #1A2740, #121C2F);
+    border: 1px solid rgba(125,211,252,.18); border-radius: 16px; padding: 17px 18px;
+}
+[data-testid="stMetricLabel"] { color: #A9BDD0 !important; }
+[data-testid="stMetricValue"] { color: #F4FAFF !important; }
 
-    /* ---- Number input + / - buttons ---- */
-    [data-testid="stNumberInput"] button {{
-        background-color: #1F3050 !important;
-        color: #F4FAFF !important;
-        border: 0 !important;
-    }}
-    [data-testid="stNumberInput"] button:hover {{
-        background-color: #2DD4BF !important;
-        color: #04121A !important;
-    }}
-    [data-testid="stNumberInput"] button svg {{ fill: currentColor !important; }}
+/* ---------- Hero + cards ---------- */
+.hero {
+    position: relative; overflow: hidden; padding: 34px 36px;
+    border: 1px solid rgba(125,211,252,.23); border-radius: 23px;
+    background:
+        radial-gradient(circle at 86% 25%, rgba(45,212,191,.28), transparent 25%),
+        linear-gradient(115deg, #12304A 0%, #0F1D33 55%, #14405A 100%);
+    box-shadow: 0 18px 48px rgba(0,0,0,.30); margin-bottom: 26px;
+    animation: riseIn .7s ease both;
+}
+.hero:after {
+    content: ""; position: absolute; width: 230px; height: 230px;
+    right: 5%; top: -115px; border: 1px solid rgba(232,241,248,.18); border-radius: 50%;
+    box-shadow: 0 0 0 22px rgba(232,241,248,.025), 0 0 0 48px rgba(232,241,248,.02);
+    animation: orbit 18s linear infinite;
+}
+.eyebrow { color: #7DD3FC; text-transform: uppercase; letter-spacing: 2.6px; font-size: 11px; font-weight: 700; }
+.hero-title {
+    color: #F4FAFF; font-family: 'Playfair Display', Georgia, serif;
+    font-size: clamp(32px, 4vw, 48px); line-height: 1.12; font-weight: 800; margin: 10px 0 12px;
+}
+.hero-copy { color: #B8CCDD; font-size: 15px; max-width: 650px; }
+.section-kicker { color: #7DD3FC; text-transform: uppercase; letter-spacing: 2px; font-size: 10px; font-weight: 700; margin-bottom: 5px; }
+.section-title { font-family: 'Playfair Display', Georgia, serif; font-size: 25px; color: #F4FAFF; margin: 0 0 14px; }
+.info-card {
+    background: linear-gradient(145deg, #1A2740, #121C2F);
+    border: 1px solid rgba(125,211,252,.17); border-radius: 16px; padding: 18px 20px;
+    min-height: 112px; transition: all .25s ease; animation: riseIn .7s ease both;
+}
+.info-card:hover { transform: translateY(-3px); border-color: rgba(45,212,191,.6); }
+.info-label { color: #A9BDD0; font-size: 12px; }
+.info-value { color: #F4FAFF; font-size: 25px; font-weight: 700; margin-top: 8px; }
+.info-note { color: #2DD4BF; font-size: 11px; margin-top: 4px; }
+.pill {
+    display: inline-block; padding: 6px 11px; border-radius: 30px;
+    background: rgba(45,212,191,.14); color: #8FF0E0; border: 1px solid rgba(45,212,191,.3);
+    font-size: 11px; letter-spacing: .5px; font-weight: 700;
+}
+.small-muted { color: #93A8BC; font-size: 12px; }
 
-    /* ---- Dropdown option list (popup) ---- */
-    div[data-baseweb="popover"] > div,
-    div[data-baseweb="popover"] ul,
-    div[data-baseweb="menu"] {{
-        background-color: #16233A !important;
-        border: 1px solid rgba(125,211,252,.25);
-        border-radius: 10px;
-    }}
-    div[data-baseweb="popover"] li,
-    div[data-baseweb="menu"] li,
-    div[data-baseweb="popover"] li * {{
-        background-color: #16233A !important;
-        color: #E8F1F8 !important;
-    }}
-    div[data-baseweb="popover"] li:hover,
-    div[data-baseweb="popover"] li[aria-selected="true"],
-    div[data-baseweb="menu"] li:hover {{
-        background-color: #1F3A56 !important;
-        color: #7DD3FC !important;
-    }}
+/* ---------- Callout boxes (replace st.info / st.error / st.success) ---------- */
+.callout {
+    border-radius: 14px; padding: 16px 18px; margin: 4px 0 14px;
+    background: rgba(125,211,252,.08); border: 1px solid rgba(125,211,252,.25);
+    border-left: 5px solid #7DD3FC;
+}
+.callout.risk { background: rgba(240,100,122,.10); border-color: rgba(240,100,122,.35); border-left-color: #F0647A; }
+.callout.safe { background: rgba(95,211,160,.10); border-color: rgba(95,211,160,.35); border-left-color: #5FD3A0; }
+.callout.warn { background: rgba(245,192,107,.10); border-color: rgba(245,192,107,.35); border-left-color: #F5C06B; }
+.callout-title { color: #F4FAFF; font-weight: 700; font-size: 17px; margin-bottom: 4px; }
+.callout-body { color: #D5E3EF; font-size: 14px; line-height: 1.55; }
 
-    /* ---- Form container box ---- */
-    [data-testid="stForm"] {{
-        background: rgba(18,28,47,.55);
-        border: 1px solid rgba(125,211,252,.18);
-        border-radius: 18px;
-        padding: 22px;
-    }}
-    .small-muted {{ color: #93A8BC; font-size: 12px; }}
-    @keyframes riseIn {{
-        from {{ opacity: 0; transform: translateY(12px); }}
-        to {{ opacity: 1; transform: translateY(0); }}
-    }}
-    @keyframes orbit {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
-    @media (prefers-reduced-motion: reduce) {{
-        *, *:before, *:after {{ animation: none !important; transition: none !important; }}
-    }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
+/* ---------- Tables ---------- */
+.table-wrap {
+    overflow-x: auto; background: #121C2F; margin: 6px 0 20px;
+    border: 1px solid rgba(125,211,252,.20); border-radius: 14px;
+}
+.report-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.report-table th {
+    background: #1A2740; color: #7DD3FC; text-align: left; padding: 12px 14px;
+    font-size: 11.5px; letter-spacing: .9px; text-transform: uppercase; white-space: nowrap;
+}
+.report-table td { padding: 11px 14px; border-top: 1px solid rgba(125,211,252,.10); color: #E8F1F8; }
+.report-table td.k { color: #A9BDD0; font-weight: 600; }
+.report-table tbody tr:hover td { background: rgba(45,212,191,.07); }
+.tag { font-weight: 700; padding: 3px 10px; border-radius: 20px; font-size: 12.5px; white-space: nowrap; display: inline-block; }
+.tag-high { color: #F0647A; background: rgba(240,100,122,.14); }
+.tag-mid  { color: #F5C06B; background: rgba(245,192,107,.14); }
+.tag-low  { color: #5FD3A0; background: rgba(95,211,160,.14); }
+
+@keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    *, *:before, *:after { animation: none !important; transition: none !important; }
+}
+"""
+st.markdown(f"<style>{CSS}</style>", unsafe_allow_html=True)
 
 # ------------------------------------------------------------
 # Load project files
@@ -390,7 +283,7 @@ except Exception as exc:
     st.stop()
 
 # ------------------------------------------------------------
-# Reusable chart styling
+# Reusable helpers
 # ------------------------------------------------------------
 def style_axis(ax):
     ax.set_facecolor(PANEL)
@@ -430,8 +323,61 @@ def metric_card(label, value, note=""):
     )
 
 
+def esc(value):
+    """HTML-escape a value (and '$', so Markdown never treats it as math)."""
+    return html.escape(str(value)).replace("$", "&#36;")
+
+
+def tag(text, kind):
+    """Coloured pill. kind: high | mid | low"""
+    return f'<span class="tag tag-{kind}">{esc(text)}</span>'
+
+
+def callout(kind, title, body):
+    """Readable replacement for st.info / st.error / st.success. kind: info | risk | safe | warn"""
+    st.markdown(
+        f'<div class="callout {kind}"><div class="callout-title">{esc(title)}</div>'
+        f'<div class="callout-body">{esc(body)}</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def table_html(headers, rows, first_col_key=False):
+    """Render a styled table. Cells in `rows` must already be HTML-safe strings."""
+    head = "".join(f"<th>{esc(h)}</th>" for h in headers)
+    body = ""
+    for row in rows:
+        cells = ""
+        for i, cell in enumerate(row):
+            cls = ' class="k"' if (first_col_key and i == 0) else ""
+            cells += f"<td{cls}>{cell}</td>"
+        body += f"<tr>{cells}</tr>"
+    st.markdown(
+        f'<div class="table-wrap"><table class="report-table"><thead><tr>{head}</tr></thead>'
+        f"<tbody>{body}</tbody></table></div>",
+        unsafe_allow_html=True,
+    )
+
+
+def df_table(frame, index=False, decimals=2):
+    """Render a DataFrame as a styled, always-readable table."""
+    def fmt(v):
+        if isinstance(v, (float, np.floating)):
+            return esc(f"{v:,.{decimals}f}")
+        if isinstance(v, (int, np.integer)):
+            return esc(f"{v:,}")
+        return esc(v)
+
+    headers = ([frame.index.name or ""] if index else []) + [str(c) for c in frame.columns]
+    rows = []
+    for idx, rec in frame.iterrows():
+        cells = ([esc(idx)] if index else []) + [fmt(v) for v in rec.tolist()]
+        rows.append(cells)
+    table_html(headers, rows, first_col_key=index)
+
+
 def field_label(text):
-    st.markdown(f'<div class="field-label">{text}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="field-label">{esc(text)}</div>', unsafe_allow_html=True)
 
 
 def select_field(label, options, **kwargs):
@@ -444,6 +390,119 @@ def number_field(label, **kwargs):
     """Number input with a custom, always-visible label."""
     field_label(label)
     return st.number_input(label, label_visibility="collapsed", **kwargs)
+
+
+def risk_level(probability):
+    if probability >= 0.60:
+        return "High", "high"
+    if probability >= 0.30:
+        return "Medium", "mid"
+    return "Low", "low"
+
+
+# ------------------------------------------------------------
+# Prediction report (stored in session_state so it survives reruns,
+# e.g. when the download button is clicked)
+# ------------------------------------------------------------
+def render_prediction_report(rep):
+    probability = rep["probability"]
+    prediction = rep["prediction"]
+    level, level_kind = risk_level(probability)
+    overall_rate = float(df["Churn"].mean() * 100)
+
+    section_heading("PREDICTION REPORT", "Customer risk assessment")
+
+    gauge_col, result_col = st.columns([1, 1.5])
+    with gauge_col:
+        fig, ax = plt.subplots(figsize=(4, 2.8), subplot_kw={"projection": "polar"})
+        ax.set_theta_zero_location("W")
+        ax.set_theta_direction(-1)
+        ax.barh(0, np.pi, left=0, height=0.34, color="#243553", edgecolor="none")
+        ax.barh(0, np.pi * probability, left=0, height=0.34,
+                color=RED if probability >= 0.5 else GREEN, edgecolor="none")
+        ax.set_ylim(-0.7, 0.7)
+        ax.set_yticks([])
+        ax.set_xticks([])
+        ax.spines["polar"].set_visible(False)
+        ax.text(np.pi / 2, 0, f"{probability * 100:.1f}%",
+                ha="center", va="center", color=CREAM, fontsize=21, fontweight="bold")
+        ax.set_facecolor(BG)
+        show_figure(fig)
+
+    with result_col:
+        if prediction == 1:
+            callout("risk", f"Higher churn risk — {probability * 100:.1f}% predicted probability",
+                    "This customer looks likely to leave. " + rep["action"])
+        else:
+            callout("safe", f"Lower churn risk — {(1 - probability) * 100:.1f}% predicted retention likelihood",
+                    "This customer looks likely to stay. " + rep["action"])
+
+    # --- Table 1: conclusion at a glance -----------------------
+    st.markdown("**1. Conclusion at a glance**")
+    table_html(
+        ["Item", "Result"],
+        [
+            ["Prediction", esc("Likely to churn" if prediction == 1 else "Likely to stay")],
+            ["Churn probability", esc(f"{probability * 100:.1f}%")],
+            ["Retention probability", esc(f"{(1 - probability) * 100:.1f}%")],
+            ["Risk level", tag(level, level_kind)],
+            ["Average churn rate (all customers)", esc(f"{overall_rate:.1f}%")],
+            ["Recommended action", esc(rep["action"])],
+        ],
+        first_col_key=True,
+    )
+
+    # --- Table 2: how this customer's segments compare ---------
+    st.markdown("**2. How this customer compares with similar customers**")
+    seg_rows = []
+    for row in rep["segments"]:
+        diff = row["rate"] - overall_rate
+        if diff > 3:
+            signal = tag("Higher risk", "high")
+        elif diff < -3:
+            signal = tag("Lower risk", "low")
+        else:
+            signal = tag("Average", "mid")
+        seg_rows.append([
+            esc(row["attribute"]), esc(row["value"]), esc(f"{row['count']:,}"),
+            esc(f"{row['rate']:.1f}%"), signal,
+        ])
+    if seg_rows:
+        table_html(
+            ["Attribute", "Customer value", "Customers in group", "Group churn rate", "Signal"],
+            seg_rows, first_col_key=True,
+        )
+    else:
+        st.caption("No matching customer groups were found in the dataset.")
+
+    # --- Table 3: details that were submitted -------------------
+    st.markdown("**3. Customer details submitted**")
+    profile = rep["profile"]
+    rows = []
+    for i in range(0, len(profile), 2):
+        left = profile[i]
+        right = profile[i + 1] if i + 1 < len(profile) else ("", "")
+        rows.append([esc(left[0]), esc(left[1]), esc(right[0]), esc(right[1])])
+    table_html(["Field", "Value", "Field", "Value"], rows)
+
+    # --- Download ------------------------------------------------
+    report_df = pd.DataFrame(
+        [("Conclusion", "Prediction", "Likely to churn" if prediction == 1 else "Likely to stay"),
+         ("Conclusion", "Churn probability", f"{probability * 100:.1f}%"),
+         ("Conclusion", "Risk level", level),
+         ("Conclusion", "Recommended action", rep["action"])]
+        + [("Group comparison", f"{r['attribute']} = {r['value']}", f"{r['rate']:.1f}% churn ({r['count']:,} customers)")
+           for r in rep["segments"]]
+        + [("Customer details", k, v) for k, v in profile],
+        columns=["Section", "Item", "Value"],
+    )
+    st.download_button(
+        "⬇  Download report (CSV)",
+        report_df.to_csv(index=False).encode("utf-8"),
+        file_name="churn_prediction_report.csv",
+        mime="text/csv",
+    )
+    st.caption("This is a model estimate, not a guarantee of future customer behaviour.")
 
 
 # ------------------------------------------------------------
@@ -522,7 +581,7 @@ if page == "Overview":
     with c3:
         metric_card("CHURNED CUSTOMERS", f"{churned:,}", "Customers who left")
     with c4:
-        metric_card("CHURN RATE", f"{churn_rate:.2f}%", f"Avg. monthly charge ${avg_monthly:.2f}")
+        metric_card("CHURN RATE", f"{churn_rate:.2f}%", f"Avg. monthly charge &#36;{avg_monthly:.2f}")
 
     st.write("")
     left, right = st.columns([1, 1.25])
@@ -603,8 +662,9 @@ elif page == "Churn Analysis":
         counts = df.groupby(selected, dropna=False)["Churn"].agg(["count", "sum"])
         counts = counts.rename(columns={"count": "Customers", "sum": "Churned"})
         counts["Churn Rate (%)"] = (counts["Churned"] / counts["Customers"] * 100).round(2)
-        st.markdown("#### Customer breakdown")
-        st.dataframe(counts, use_container_width=True)
+        counts = counts.sort_values("Churn Rate (%)", ascending=False)
+        section_heading("TABLE", "Customer breakdown")
+        df_table(counts, index=True)
 
     st.write("")
     section_heading("CHARGE PATTERNS", "Monthly charges: active vs churned")
@@ -717,39 +777,62 @@ elif page == "Predict Churn":
         try:
             prediction = int(model.predict(input_data)[0])
             probability = float(model.predict_proba(input_data)[0][1])
-            st.write("")
-            section_heading("PREDICTION RESULT", "Customer risk assessment")
-            gauge_col, result_col = st.columns([1, 1.5])
 
-            with gauge_col:
-                fig, ax = plt.subplots(figsize=(4, 2.8), subplot_kw={"projection": "polar"})
-                ax.set_theta_zero_location("W")
-                ax.set_theta_direction(-1)
-                ax.barh(0, np.pi, left=0, height=0.34, color="#243553", edgecolor="none")
-                ax.barh(0, np.pi * probability, left=0, height=0.34,
-                        color=RED if probability >= 0.5 else GREEN, edgecolor="none")
-                ax.set_ylim(-0.7, 0.7)
-                ax.set_yticks([])
-                ax.set_xticks([])
-                ax.spines["polar"].set_visible(False)
-                ax.text(np.pi / 2, 0, f"{probability * 100:.1f}%",
-                        ha="center", va="center", color=CREAM, fontsize=21, fontweight="bold")
-                ax.set_facecolor(BG)
-                show_figure(fig)
+            level, _ = risk_level(probability)
+            if level == "High":
+                action = ("Contact the customer soon, understand their concerns and consider "
+                          "a suitable retention offer or a longer-term plan.")
+            elif level == "Medium":
+                action = "Monitor this customer closely and engage proactively with a check-in or service review."
+            else:
+                action = "Continue positive engagement and monitor service satisfaction."
 
-            with result_col:
-                if prediction == 1:
-                    st.error(f"⚠️ Higher churn risk — {probability * 100:.1f}% predicted probability")
-                    st.markdown("**Suggested action**")
-                    st.write("Contact the customer, understand their concerns and consider a suitable retention offer.")
-                else:
-                    st.success(f"✓ Lower churn risk — {(1 - probability) * 100:.1f}% predicted retention likelihood")
-                    st.markdown("**Suggested action**")
-                    st.write("Continue positive engagement and monitor service satisfaction.")
+            # How similar customers in the dataset behaved
+            segment_checks = [
+                ("Contract", contract), ("InternetService", internet_service),
+                ("PaymentMethod", payment_method), ("TenureSegment", tenure_segment),
+                ("MonthlyChargesCategory", monthly_category), ("PaperlessBilling", paperless_billing),
+                ("Partner", partner), ("Dependents", dependents),
+                ("OnlineSecurity", online_security), ("TechSupport", tech_support),
+            ]
+            segments = []
+            for column, value in segment_checks:
+                if column in df.columns:
+                    mask = df[column].astype(str) == str(value)
+                    if mask.sum() > 0:
+                        segments.append({
+                            "attribute": column, "value": value,
+                            "count": int(mask.sum()),
+                            "rate": float(df.loc[mask, "Churn"].mean() * 100),
+                        })
 
-            st.caption("This is a model estimate, not a guarantee of future customer behaviour.")
+            profile = [
+                ("Gender", gender), ("Senior Citizen", senior_citizen),
+                ("Partner", partner), ("Dependents", dependents),
+                ("Tenure (months)", tenure), ("Phone Service", phone_service),
+                ("Multiple Lines", multiple_lines), ("Internet Service", internet_service),
+                ("Online Security", online_security), ("Online Backup", online_backup),
+                ("Device Protection", device_protection), ("Tech Support", tech_support),
+                ("Streaming TV", streaming_tv), ("Streaming Movies", streaming_movies),
+                ("Contract", contract), ("Paperless Billing", paperless_billing),
+                ("Payment Method", payment_method),
+                ("Monthly Charges", f"${monthly_charges:,.2f}"),
+                ("Total Charges", f"${total_charges:,.2f}"),
+                ("Tenure Segment", tenure_segment), ("Spend Category", monthly_category),
+                ("Service Count", service_count), ("Contract Risk Score", contract_risk_score),
+            ]
+
+            st.session_state["report"] = {
+                "prediction": prediction, "probability": probability,
+                "action": action, "segments": segments, "profile": profile,
+            }
         except Exception as exc:
+            st.session_state.pop("report", None)
             st.error(f"Prediction could not be generated: {exc}")
+
+    if "report" in st.session_state:
+        st.write("")
+        render_prediction_report(st.session_state["report"])
 
 
 # ------------------------------------------------------------
@@ -760,14 +843,12 @@ elif page == "Model Comparison":
     st.caption("All three models were evaluated on the same 80/20 stratified train-test split.")
 
     display_metrics = metrics.copy()
-    st.dataframe(display_metrics.style.format({
-        col: "{:.3f}" for col in display_metrics.select_dtypes(include="number").columns
-    }), use_container_width=True, hide_index=True)
+    df_table(display_metrics, decimals=3)
 
-    metric_choice = select_field(
-        "Choose metric to compare",
-        ["Accuracy", "Precision", "Recall", "F1 Score", "ROC-AUC"],
-    )
+    metric_options = [m for m in ["Accuracy", "Precision", "Recall", "F1 Score", "ROC-AUC"]
+                      if m in display_metrics.columns]
+    metric_choice = select_field("Choose metric to compare", metric_options)
+
     fig, ax = plt.subplots(figsize=(9, 4))
     ordered = display_metrics.sort_values(metric_choice, ascending=True)
     bars = ax.barh(ordered["Model"], ordered[metric_choice],
@@ -776,15 +857,29 @@ elif page == "Model Comparison":
     ax.set_xlabel(metric_choice)
     ax.set_title(f"{metric_choice} comparison", loc="left", fontsize=13, pad=12)
     for bar in bars:
-        ax.text(bar.get_width() + 0.012, bar.get_y() + bar.get_height()/2,
+        ax.text(bar.get_width() + 0.012, bar.get_y() + bar.get_height() / 2,
                 f"{bar.get_width():.3f}", va="center", color=CREAM, fontsize=9)
     style_axis(ax)
     show_figure(fig)
 
-    st.info(
-        "Interpretation: Logistic Regression achieved the strongest F1 Score and ROC-AUC "
-        "in the current experiment, while Gaussian Naive Bayes achieved the highest Recall. "
-        "The preferred model depends on the business cost of missed churners versus false alarms."
+    section_heading("CONCLUSION", "Best model for each metric")
+    meaning = {
+        "Accuracy": "Overall share of correct predictions",
+        "Precision": "Fewer false alarms (flagged customers who would have stayed)",
+        "Recall": "Fewer missed churners (customers who left but were not flagged)",
+        "F1 Score": "Balance between precision and recall",
+        "ROC-AUC": "How well the model separates churners from non-churners",
+    }
+    best_rows = []
+    for m in metric_options:
+        top = display_metrics.loc[display_metrics[m].idxmax()]
+        best_rows.append([esc(m), esc(top["Model"]), esc(f"{top[m]:.3f}"), esc(meaning.get(m, ""))])
+    table_html(["Metric", "Best model", "Score", "What it means"], best_rows, first_col_key=True)
+
+    callout(
+        "info", "How to choose",
+        "The preferred model depends on the business cost of missed churners versus false alarms. "
+        "If losing a customer is costly, favour higher Recall; if retention offers are costly, favour higher Precision.",
     )
 
 
@@ -804,7 +899,10 @@ elif page == "Feature Insights":
     style_axis(ax)
     show_figure(fig)
 
-    st.dataframe(feature_importance.head(12), use_container_width=True, hide_index=True)
+    section_heading("TABLE", "Top 12 features")
+    ranked = feature_importance.head(12).reset_index(drop=True)
+    ranked.insert(0, "Rank", range(1, len(ranked) + 1))
+    df_table(ranked, decimals=4)
 
 
 # ------------------------------------------------------------
@@ -813,28 +911,22 @@ elif page == "Feature Insights":
 elif page == "Retention Strategy":
     section_heading("FROM INSIGHT TO ACTION", "Customer retention strategy")
     recommendations = [
-        ("01", "Review month-to-month contracts",
+        ("01", "Month-to-month contracts",
          "Customers on shorter contracts may need stronger engagement and clear value communication."),
-        ("02", "Monitor high monthly charges",
+        ("02", "High monthly charges",
          "Review whether customers understand the value of their plan and whether a suitable package is available."),
-        ("03", "Support new customers",
+        ("03", "New customers",
          "Early onboarding and proactive service check-ins can help identify issues before customers leave."),
-        ("04", "Improve service experience",
+        ("04", "Service experience",
          "Use support interactions and service feedback to identify recurring customer pain points."),
-        ("05", "Prioritize model-flagged customers",
+        ("05", "Model-flagged customers",
          "Use churn probability as a decision-support signal, then validate with customer context before taking action."),
     ]
-    for number, title, description in recommendations:
-        st.markdown(
-            f"""
-            <div class="info-card" style="margin-bottom:13px;min-height:unset">
-                <div style="color:#2DD4BF;font-size:12px;font-weight:800;letter-spacing:1px">{number}</div>
-                <div style="color:#F4FAFF;font-family:Georgia,serif;font-size:20px;margin:5px 0">{title}</div>
-                <div style="color:#93A8BC;font-size:13px">{description}</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+    table_html(
+        ["No.", "Focus area", "Recommended action"],
+        [[esc(n), esc(t), esc(d)] for n, t, d in recommendations],
+        first_col_key=True,
+    )
 
 
 # ------------------------------------------------------------
@@ -842,34 +934,20 @@ elif page == "Retention Strategy":
 # ------------------------------------------------------------
 elif page == "About Project":
     section_heading("PROJECT INFORMATION", "Customer churn prediction")
-    st.markdown(
-        """
-        This project applies supervised machine learning classification to estimate
-        whether a customer may leave a service provider.
-
-        **Algorithms implemented**
-        - Logistic Regression
-        - Decision Tree Classifier
-        - Gaussian Naive Bayes
-
-        **Evaluation metrics**
-        - Accuracy
-        - Precision
-        - Recall
-        - F1 Score
-        - ROC-AUC
-
-        **Dataset**
-        The application uses the project's existing processed customer dataset.
-        The model pipeline performs numerical scaling and categorical encoding
-        before classification.
-        """
+    callout(
+        "info", "What this project does",
+        "It applies supervised machine learning classification to estimate whether a customer may leave a service provider.",
     )
-    st.markdown(
-        '<div class="info-card"><div class="info-label">EXPERIMENT SETUP</div>'
-        '<div class="info-value">80 / 20</div>'
-        '<div class="info-note">Stratified train-test split · random_state = 42</div></div>',
-        unsafe_allow_html=True,
+    table_html(
+        ["Topic", "Details"],
+        [
+            [esc("Algorithms"), esc("Logistic Regression, Decision Tree Classifier, Gaussian Naive Bayes")],
+            [esc("Evaluation metrics"), esc("Accuracy, Precision, Recall, F1 Score, ROC-AUC")],
+            [esc("Dataset"), esc("The project's existing processed customer dataset")],
+            [esc("Preprocessing"), esc("Numerical scaling and categorical encoding inside the model pipeline")],
+            [esc("Experiment setup"), esc("80 / 20 stratified train-test split, random_state = 42")],
+        ],
+        first_col_key=True,
     )
 
 st.markdown(
