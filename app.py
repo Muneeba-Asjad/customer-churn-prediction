@@ -247,44 +247,14 @@ div.stButton > button:hover, button[data-testid^="stBaseButton"]:hover,
    POLISH LAYER: animations & visual effects (never changes text colours
    of inputs, so readability stays intact)
    ===================================================================== */
-.stApp { position: relative; isolation: isolate; }
-[data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent !important; }
-
-/* Slowly drifting aurora behind everything */
-.stApp::before {
-    content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
-    background:
-        radial-gradient(40% 35% at 18% 22%, rgba(45,212,191,.17), transparent 70%),
-        radial-gradient(35% 40% at 82% 28%, rgba(56,130,246,.16), transparent 70%),
-        radial-gradient(40% 40% at 52% 92%, rgba(125,211,252,.10), transparent 70%);
-    filter: blur(28px);
-    animation: aurora 26s ease-in-out infinite alternate;
-}
-@keyframes aurora {
-    0%   { transform: translate3d(0,0,0) scale(1); }
-    100% { transform: translate3d(-4%,3%,0) scale(1.14); }
-}
-
-/* Page fade-in */
-.block-container { animation: pageIn .7s ease both; }
-@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: #0B1220; }
 ::-webkit-scrollbar-thumb { background: linear-gradient(#1F3A56, #2DD4BF55); border-radius: 10px; }
 
 /* ---------- Hero ---------- */
-.hero {
-    background:
-        radial-gradient(circle at 86% 25%, rgba(45,212,191,.30), transparent 25%),
-        linear-gradient(115deg, #12304A, #0F1D33, #14405A, #0F2A44, #12304A);
-    background-size: 100% 100%, 300% 300%;
-    animation: riseIn .7s ease both, heroShift 16s ease-in-out infinite alternate;
-}
-@keyframes heroShift { 0% { background-position: 0 0, 0% 50%; } 100% { background-position: 0 0, 100% 50%; } }
 .hero > *:not(.orb) { position: relative; z-index: 1; }
-.orb { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; z-index: 0; }
+.orb { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; }
 .orb.o1 { width: 14px; height: 14px; background: #2DD4BF; left: 58%; top: 22%; opacity: .7; animation: floaty 7s ease-in-out infinite; }
 .orb.o2 { width: 9px;  height: 9px;  background: #7DD3FC; left: 70%; top: 68%; opacity: .8; animation: floaty 9s ease-in-out infinite reverse; }
 .orb.o3 { width: 20px; height: 20px; background: rgba(45,212,191,.35); left: 86%; top: 55%; animation: floaty 11s ease-in-out infinite; }
@@ -332,11 +302,6 @@ div.stButton > button:hover, button[data-testid^="stBaseButton"]:hover,
     animation: lineGrow 1.2s ease both;
 }
 @keyframes lineGrow { from { width: 0; } to { width: 22px; } }
-
-/* ---------- Charts fade in ---------- */
-[data-testid="stImage"] img, [data-testid="stPyplot"] img {
-    border-radius: 14px; animation: riseIn .8s ease both;
-}
 
 /* ---------- Sidebar ---------- */
 .logo-ly { text-shadow: 0 0 14px rgba(45,212,191,.55); animation: glowText 3.2s ease-in-out infinite; }
