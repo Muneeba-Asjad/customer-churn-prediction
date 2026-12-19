@@ -1,4 +1,5 @@
 import html
+import time
 from pathlib import Path
 
 import joblib
@@ -241,6 +242,202 @@ div.stButton > button:hover, button[data-testid^="stBaseButton"]:hover,
 .tag-mid  { color: #F5C06B; background: rgba(245,192,107,.14); }
 .tag-low  { color: #5FD3A0; background: rgba(95,211,160,.14); }
 
+
+/* =====================================================================
+   POLISH LAYER: animations & visual effects (never changes text colours
+   of inputs, so readability stays intact)
+   ===================================================================== */
+.stApp { position: relative; isolation: isolate; }
+[data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent !important; }
+
+/* Slowly drifting aurora behind everything */
+.stApp::before {
+    content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(40% 35% at 18% 22%, rgba(45,212,191,.17), transparent 70%),
+        radial-gradient(35% 40% at 82% 28%, rgba(56,130,246,.16), transparent 70%),
+        radial-gradient(40% 40% at 52% 92%, rgba(125,211,252,.10), transparent 70%);
+    filter: blur(28px);
+    animation: aurora 26s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+    0%   { transform: translate3d(0,0,0) scale(1); }
+    100% { transform: translate3d(-4%,3%,0) scale(1.14); }
+}
+
+/* Page fade-in */
+.block-container { animation: pageIn .7s ease both; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0B1220; }
+::-webkit-scrollbar-thumb { background: linear-gradient(#1F3A56, #2DD4BF55); border-radius: 10px; }
+
+/* ---------- Hero ---------- */
+.hero {
+    background:
+        radial-gradient(circle at 86% 25%, rgba(45,212,191,.30), transparent 25%),
+        linear-gradient(115deg, #12304A, #0F1D33, #14405A, #0F2A44, #12304A);
+    background-size: 100% 100%, 300% 300%;
+    animation: riseIn .7s ease both, heroShift 16s ease-in-out infinite alternate;
+}
+@keyframes heroShift { 0% { background-position: 0 0, 0% 50%; } 100% { background-position: 0 0, 100% 50%; } }
+.hero > *:not(.orb) { position: relative; z-index: 1; }
+.orb { position: absolute; border-radius: 50%; filter: blur(2px); pointer-events: none; z-index: 0; }
+.orb.o1 { width: 14px; height: 14px; background: #2DD4BF; left: 58%; top: 22%; opacity: .7; animation: floaty 7s ease-in-out infinite; }
+.orb.o2 { width: 9px;  height: 9px;  background: #7DD3FC; left: 70%; top: 68%; opacity: .8; animation: floaty 9s ease-in-out infinite reverse; }
+.orb.o3 { width: 20px; height: 20px; background: rgba(45,212,191,.35); left: 86%; top: 55%; animation: floaty 11s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0) translateX(0); } 50% { transform: translateY(-22px) translateX(10px); } }
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    .hero-title {
+        background: linear-gradient(90deg, #F4FAFF, #7DD3FC, #2DD4BF, #F4FAFF);
+        background-size: 300% 100%;
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent; color: transparent;
+        animation: shine 7s linear infinite;
+    }
+}
+@keyframes shine { to { background-position: 300% 0; } }
+.chips { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+    padding: 7px 14px; border-radius: 30px; font-size: 12px; font-weight: 600; color: #DFF3FA;
+    background: rgba(125,211,252,.10); border: 1px solid rgba(125,211,252,.28);
+    animation: floatChip 5s ease-in-out infinite;
+}
+.chip:nth-child(2) { animation-delay: .6s; } .chip:nth-child(3) { animation-delay: 1.2s; } .chip:nth-child(4) { animation-delay: 1.8s; }
+@keyframes floatChip { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+/* ---------- Cards: stagger, top glow bar, shine sweep ---------- */
+.info-card { position: relative; overflow: hidden; animation: riseIn .7s ease both; animation-delay: var(--d, 0s); }
+.info-card::before {
+    content: ""; position: absolute; left: 0; top: 0; height: 3px; width: 34%;
+    background: linear-gradient(90deg, #2DD4BF, #7DD3FC); border-radius: 0 0 6px 0;
+    transition: width .45s ease;
+}
+.info-card:hover::before { width: 100%; }
+.info-card::after {
+    content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.07), transparent);
+    transform: skewX(-20deg); transition: left .8s ease; pointer-events: none;
+}
+.info-card:hover::after { left: 130%; }
+.info-card:hover { box-shadow: 0 14px 34px rgba(0,0,0,.35), 0 0 0 1px rgba(45,212,191,.25); }
+
+/* ---------- Section headings ---------- */
+.section-kicker::before {
+    content: ""; display: inline-block; width: 22px; height: 2px; margin-right: 9px;
+    vertical-align: middle; background: linear-gradient(90deg, #2DD4BF, transparent);
+    animation: lineGrow 1.2s ease both;
+}
+@keyframes lineGrow { from { width: 0; } to { width: 22px; } }
+
+/* ---------- Charts fade in ---------- */
+[data-testid="stImage"] img, [data-testid="stPyplot"] img {
+    border-radius: 14px; animation: riseIn .8s ease both;
+}
+
+/* ---------- Sidebar ---------- */
+.logo-ly { text-shadow: 0 0 14px rgba(45,212,191,.55); animation: glowText 3.2s ease-in-out infinite; }
+@keyframes glowText { 0%,100% { text-shadow: 0 0 6px rgba(45,212,191,.25); } 50% { text-shadow: 0 0 20px rgba(45,212,191,.9); } }
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    padding: 8px 12px; border-radius: 10px; margin-bottom: 3px; transition: all .22s ease; cursor: pointer;
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: rgba(45,212,191,.10); transform: translateX(5px);
+}
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
+    background: linear-gradient(90deg, rgba(45,212,191,.24), rgba(45,212,191,0));
+    box-shadow: inset 3px 0 0 #2DD4BF;
+}
+.live-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5FD3A0;
+    margin-right: 9px; animation: ping 1.9s infinite;
+}
+@keyframes ping {
+    0% { box-shadow: 0 0 0 0 rgba(95,211,160,.65); }
+    80%,100% { box-shadow: 0 0 0 10px rgba(95,211,160,0); }
+}
+
+/* ---------- Inputs: focus glow ---------- */
+div[data-baseweb="select"] > div, div[data-baseweb="input"] { transition: box-shadow .2s ease, border-color .2s ease; }
+div[data-baseweb="select"] > div:hover, div[data-baseweb="input"]:hover { border-color: #2DD4BF !important; }
+div[data-baseweb="select"]:focus-within > div, div[data-baseweb="input"]:focus-within {
+    border-color: #2DD4BF !important; box-shadow: 0 0 0 3px rgba(45,212,191,.28) !important;
+}
+[data-testid="stForm"] { transition: border-color .3s ease, box-shadow .3s ease; }
+[data-testid="stForm"]:hover { border-color: rgba(45,212,191,.35); box-shadow: 0 10px 40px rgba(0,0,0,.25); }
+
+/* ---------- Buttons: moving gradient + glow pulse ---------- */
+div.stButton > button, button[data-testid^="stBaseButton"],
+[data-testid="stFormSubmitButton"] > button, [data-testid="stDownloadButton"] > button {
+    background: linear-gradient(110deg, #14B8A6, #38BDF8, #7DD3FC, #14B8A6) !important;
+    background-size: 300% 100% !important; background-position: 0% 0 !important;
+    transition: background-position .6s ease, transform .2s ease, box-shadow .2s ease !important;
+}
+div.stButton > button:hover, button[data-testid^="stBaseButton"]:hover,
+[data-testid="stFormSubmitButton"] > button:hover, [data-testid="stDownloadButton"] > button:hover {
+    background-position: 100% 0 !important; transform: translateY(-2px) scale(1.01);
+}
+[data-testid="stFormSubmitButton"] > button { animation: glowPulse 2.8s ease-in-out infinite; }
+@keyframes glowPulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(45,212,191,.0), 0 6px 18px rgba(45,212,191,.18); }
+    50%     { box-shadow: 0 0 0 6px rgba(45,212,191,.12), 0 8px 26px rgba(45,212,191,.38); }
+}
+[data-testid="stSpinner"], [data-testid="stSpinner"] * { color: #D5E3EF !important; }
+
+/* ---------- Callouts & tags ---------- */
+.callout { animation: slideIn .6s ease both; }
+@keyframes slideIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+.callout.risk { animation: slideIn .6s ease both, riskPulse 2.6s ease-in-out 1s infinite; }
+@keyframes riskPulse {
+    0%,100% { box-shadow: 0 0 0 0 rgba(240,100,122,0); }
+    50% { box-shadow: 0 0 22px 0 rgba(240,100,122,.25); }
+}
+.tag-high { animation: tagBlink 2s ease-in-out infinite; }
+@keyframes tagBlink { 0%,100% { opacity: 1; } 50% { opacity: .65; } }
+
+/* ---------- Table rows slide in one by one ---------- */
+.report-table tbody tr { animation: rowIn .5s ease both; }
+@keyframes rowIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+.table-wrap { animation: riseIn .6s ease both; }
+
+/* ---------- Probability meter ---------- */
+.prob-wrap { margin: 2px 0 16px; }
+.prob-head { display: flex; justify-content: space-between; color: #C9D9E8; font-size: 13px; margin-bottom: 7px; }
+.prob-track { position: relative; height: 14px; border-radius: 10px; background: #1A2740; overflow: hidden; border: 1px solid rgba(125,211,252,.18); }
+.prob-fill { height: 100%; width: var(--w); border-radius: 10px; animation: fillBar 1.4s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes fillBar { from { width: 0; } to { width: var(--w); } }
+.prob-mark { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(232,241,248,.35); }
+.prob-scale { display: flex; margin-top: 6px; font-size: 11px; color: #93A8BC; letter-spacing: .6px; }
+.prob-scale span:nth-child(1) { width: 30%; } .prob-scale span:nth-child(2) { width: 30%; } .prob-scale span:nth-child(3) { width: 40%; text-align: right; }
+.report-table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+.report-table tbody tr:nth-child(2) { animation-delay: 0.10s; }
+.report-table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+.report-table tbody tr:nth-child(4) { animation-delay: 0.20s; }
+.report-table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+.report-table tbody tr:nth-child(6) { animation-delay: 0.30s; }
+.report-table tbody tr:nth-child(7) { animation-delay: 0.35s; }
+.report-table tbody tr:nth-child(8) { animation-delay: 0.40s; }
+.report-table tbody tr:nth-child(9) { animation-delay: 0.45s; }
+.report-table tbody tr:nth-child(10) { animation-delay: 0.50s; }
+.report-table tbody tr:nth-child(11) { animation-delay: 0.55s; }
+.report-table tbody tr:nth-child(12) { animation-delay: 0.60s; }
+.report-table tbody tr:nth-child(13) { animation-delay: 0.65s; }
+.report-table tbody tr:nth-child(14) { animation-delay: 0.70s; }
+.report-table tbody tr:nth-child(15) { animation-delay: 0.75s; }
+.report-table tbody tr:nth-child(16) { animation-delay: 0.80s; }
+.report-table tbody tr:nth-child(17) { animation-delay: 0.85s; }
+.report-table tbody tr:nth-child(18) { animation-delay: 0.90s; }
+.report-table tbody tr:nth-child(19) { animation-delay: 0.95s; }
+.report-table tbody tr:nth-child(20) { animation-delay: 1.00s; }
+.report-table tbody tr:nth-child(21) { animation-delay: 1.05s; }
+.report-table tbody tr:nth-child(22) { animation-delay: 1.10s; }
+.report-table tbody tr:nth-child(23) { animation-delay: 1.15s; }
+.report-table tbody tr:nth-child(24) { animation-delay: 1.20s; }
+.report-table tbody tr:nth-child(25) { animation-delay: 1.25s; }
+
 @keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -310,10 +507,10 @@ def section_heading(kicker, title):
     )
 
 
-def metric_card(label, value, note=""):
+def metric_card(label, value, note="", delay=0.0):
     st.markdown(
         f"""
-        <div class="info-card">
+        <div class="info-card" style="--d:{delay}s">
             <div class="info-label">{label}</div>
             <div class="info-value">{value}</div>
             <div class="info-note">{note}</div>
@@ -392,6 +589,22 @@ def number_field(label, **kwargs):
     return st.number_input(label, label_visibility="collapsed", **kwargs)
 
 
+def prob_bar(probability):
+    """Animated horizontal risk meter with Low / Medium / High zones."""
+    _, kind = risk_level(probability)
+    color = {"high": RED, "mid": AMBER, "low": GREEN}[kind]
+    pct = probability * 100
+    st.markdown(
+        f'<div class="prob-wrap"><div class="prob-head"><span>Churn probability</span>'
+        f'<span style="color:{color};font-weight:700">{pct:.1f}%</span></div>'
+        f'<div class="prob-track"><div class="prob-fill" style="--w:{pct:.1f}%;'
+        f'background:linear-gradient(90deg,{color}77,{color})"></div>'
+        f'<div class="prob-mark" style="left:30%"></div><div class="prob-mark" style="left:60%"></div></div>'
+        f'<div class="prob-scale"><span>LOW</span><span>MEDIUM</span><span>HIGH</span></div></div>',
+        unsafe_allow_html=True,
+    )
+
+
 def risk_level(probability):
     if probability >= 0.60:
         return "High", "high"
@@ -436,6 +649,7 @@ def render_prediction_report(rep):
         else:
             callout("safe", f"Lower churn risk — {(1 - probability) * 100:.1f}% predicted retention likelihood",
                     "This customer looks likely to stay. " + rep["action"])
+        prob_bar(probability)
 
     # --- Table 1: conclusion at a glance -----------------------
     st.markdown("**1. Conclusion at a glance**")
@@ -513,7 +727,7 @@ with st.sidebar:
         """
         <div style="padding:12px 4px 22px">
             <div style="font-family:Georgia,serif;font-size:27px;font-weight:800;color:#F4FAFF">
-                CHURN<span style="color:#2DD4BF">LY</span>
+                CHURN<span class="logo-ly" style="color:#2DD4BF">LY</span>
             </div>
             <div style="font-size:10px;letter-spacing:2.1px;color:#93A8BC;margin-top:4px">
                 CUSTOMER INTELLIGENCE
@@ -524,23 +738,20 @@ with st.sidebar:
     )
     st.markdown('<span class="pill">AI POWERED ANALYTICS</span>', unsafe_allow_html=True)
     st.write("")
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "Overview",
-            "Churn Analysis",
-            "Predict Churn",
-            "Model Comparison",
-            "Feature Insights",
-            "Retention Strategy",
-            "About Project",
-        ],
-        label_visibility="visible",
-    )
+    NAV = {
+        "🏠  Overview": "Overview",
+        "📊  Churn Analysis": "Churn Analysis",
+        "🔮  Predict Churn": "Predict Churn",
+        "⚖️  Model Comparison": "Model Comparison",
+        "🧠  Feature Insights": "Feature Insights",
+        "🎯  Retention Strategy": "Retention Strategy",
+        "ℹ️  About Project": "About Project",
+    }
+    page = NAV[st.radio("NAVIGATION", list(NAV.keys()), label_visibility="visible")]
     st.markdown("---")
     st.markdown(
         '<div class="small-muted">MODEL STATUS</div>'
-        '<div style="color:#5FD3A0;font-weight:700;margin-top:6px">● Trained model ready</div>',
+        '<div style="color:#5FD3A0;font-weight:700;margin-top:8px"><span class="live-dot"></span>Trained model ready</div>',
         unsafe_allow_html=True,
     )
     st.caption("Customer Churn Prediction · ML Classification")
@@ -558,7 +769,7 @@ if page == "Overview":
 
     st.markdown(
         """
-        <div class="hero">
+        <div class="hero"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
             <div class="eyebrow">CUSTOMER INTELLIGENCE PLATFORM</div>
             <div class="hero-title">Understand customers.<br>Predict churn. Retain loyalty.</div>
             <div class="hero-copy">
@@ -566,7 +777,7 @@ if page == "Overview":
                 Explore churn patterns, compare classification models and identify customers
                 who may need attention.
             </div>
-            <div style="margin-top:20px"><span class="pill">LIVE DATASET OVERVIEW</span></div>
+            <div class="chips"><span class="chip">📊 Churn insights</span><span class="chip">🔮 Instant prediction</span><span class="chip">⚖️ Model comparison</span><span class="chip">🎯 Retention actions</span></div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -575,13 +786,13 @@ if page == "Overview":
     section_heading("AT A GLANCE", "Your customer portfolio")
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        metric_card("TOTAL CUSTOMERS", f"{total_customers:,}", "Customers in the dataset")
+        metric_card("TOTAL CUSTOMERS", f"{total_customers:,}", "Customers in the dataset", 0.0)
     with c2:
-        metric_card("ACTIVE CUSTOMERS", f"{active:,}", "Currently retained")
+        metric_card("ACTIVE CUSTOMERS", f"{active:,}", "Currently retained", 0.12)
     with c3:
-        metric_card("CHURNED CUSTOMERS", f"{churned:,}", "Customers who left")
+        metric_card("CHURNED CUSTOMERS", f"{churned:,}", "Customers who left", 0.24)
     with c4:
-        metric_card("CHURN RATE", f"{churn_rate:.2f}%", f"Avg. monthly charge &#36;{avg_monthly:.2f}")
+        metric_card("CHURN RATE", f"{churn_rate:.2f}%", f"Avg. monthly charge &#36;{avg_monthly:.2f}", 0.36)
 
     st.write("")
     left, right = st.columns([1, 1.25])
@@ -775,8 +986,10 @@ elif page == "Predict Churn":
         })
 
         try:
-            prediction = int(model.predict(input_data)[0])
-            probability = float(model.predict_proba(input_data)[0][1])
+            with st.spinner("Analysing customer profile…"):
+                time.sleep(0.7)
+                prediction = int(model.predict(input_data)[0])
+                probability = float(model.predict_proba(input_data)[0][1])
 
             level, _ = risk_level(probability)
             if level == "High":
@@ -826,6 +1039,8 @@ elif page == "Predict Churn":
                 "prediction": prediction, "probability": probability,
                 "action": action, "segments": segments, "profile": profile,
             }
+            if level == "Low":
+                st.balloons()
         except Exception as exc:
             st.session_state.pop("report", None)
             st.error(f"Prediction could not be generated: {exc}")
